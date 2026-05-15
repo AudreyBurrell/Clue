@@ -1,0 +1,73 @@
+<!DOCTYPE hmtl>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Clue Board Game</title>
+        <link rel="stylesheet" href="./css/main.css"></link>
+    </head>
+    <body>
+        <!--this text was created using ChatGPT-->
+        <div class="storyArea">
+            <h1>Welcome to Blackwood Manor</h1>
+            <p>
+                You and your fellow guests have been invited to Blackwood Manor for a most unusual evening.
+                Each of you received a mysterious letter—one that hinted at secrets, fortunes, and unfinished business.
+            </p>
+            <p>
+                Now, gathered together as a storm rages outside, the truth begins to surface.
+            </p>
+            <p>
+                Without warning, the lights flicker—and a terrible discovery is made.
+            </p>
+            <p>
+                The host has been found dead.
+            </p>
+            <p>
+                The doors are locked. No one has entered. No one has left.
+            </p>
+            <p>
+                That can only mean one thing:
+                <b>someone in this manor is the murderer.</b>
+            </p>
+            <p>
+                Move through the rooms, gather clues, and make your suspicions. Watch carefully—everyone has something to hide.
+            </p>
+            <p>
+                Only one combination reveals the truth:
+                <b>Who committed the crime, with what weapon, and where it happened.</b>
+            </p>
+            <p><b>Can you solve the mystery before anyone else?</b></p>
+        </div>
+        <div class="textInput">
+            <h2>Enter Your Name:</h2>
+            <input type="text" id="playerName" placeholder="Your name here">
+            <button onclick = "saveName()">Start Game</button>
+        </div>
+        <script>
+            localStorage.setItem('answer', JSON.stringify([]));
+            localStorage.setItem('computer1Cards', JSON.stringify([]));
+            localStorage.setItem('computer2Cards', JSON.stringify([]));
+            localStorage.setItem('playerCards', JSON.stringify([]));
+            localStorage.setItem('playerName', '');
+            localStorage.setItem('notebookState', JSON.stringify({}));
+            localStorage.setItem('computer1Information', JSON.stringify([]));
+            localStorage.setItem('computer2Information', JSON.stringify([]));
+            localStorage.setItem('accusingData', JSON.stringify([]));
+            localStorage.setItem('accusationData', JSON.stringify([]));
+            
+            function saveName() {
+                const name = document.getElementById("playerName").value.trim();
+                if (name === "") { 
+                    alert("Please enter your name!")
+                    return;
+                }
+                let playerName = name.toUpperCase();
+                localStorage.setItem("playerName", playerName);
+
+                //go to the next page ----------------------------------------------------------------------------------------------------------------------------------------------------------
+                window.location.href = "game.html";
+            }
+        </script>
+    </body>
+</html>

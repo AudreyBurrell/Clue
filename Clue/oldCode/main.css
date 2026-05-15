@@ -1,0 +1,115 @@
+/* Reset */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* Background */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: radial-gradient(circle at top, #2c2c3a, #0f0f17);
+    color: #f5f5f5;
+    min-height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Story box */
+.storyArea {
+    width: 70%;
+    max-width: 800px;
+    background: rgba(0, 0, 0, 0.6);
+    padding: 30px 40px;
+    border-radius: 12px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.7);
+
+    margin-bottom: 30px;
+    line-height: 1.6;
+}
+
+/* Title */
+.storyArea h1 {
+    text-align: center;
+    margin-bottom: 15px;
+    font-size: 2.2rem;
+    letter-spacing: 1px;
+}
+
+/* Paragraph spacing */
+.storyArea p {
+    margin-bottom: 12px;
+    font-size: 1.05rem;
+}
+
+/* Input section */
+.textInput {
+    width: 70%;
+    max-width: 800px;   /* same as storyArea */
+
+    background: rgba(255, 255, 255, 0.05);
+    padding: 20px 30px;
+    border-radius: 10px;
+    text-align: center;
+
+    box-shadow: 0 0 15px rgba(0,0,0,0.5);
+}
+/* Label */
+.textInput h2 {
+    margin-bottom: 10px;
+    font-weight: 500;
+}
+
+/* Input field */
+#playerName {
+    padding: 10px 12px;
+    width: 220px;
+    border-radius: 6px;
+    border: none;
+    outline: none;
+
+    font-size: 1rem;
+    margin-bottom: 10px;
+}
+
+/* Button */
+button {
+    display: block;
+    margin: 10px auto 0;
+
+    padding: 10px 20px;
+    font-size: 1rem;
+
+    background: #6c63ff;
+    color: white;
+    border: none;
+    border-radius: 6px;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* Hover effect */
+button:hover {
+    background: #8a84ff;
+    transform: scale(1.05);
+}
+
+/* Click effect */
+button:active {
+    transform: scale(0.98);
+}
+
+/* Subtle glow animation */
+@keyframes glow {
+    0% { box-shadow: 0 0 5px rgba(108,99,255,0.4); }
+    50% { box-shadow: 0 0 20px rgba(108,99,255,0.8); }
+    100% { box-shadow: 0 0 5px rgba(108,99,255,0.4); }
+}
+
+button {
+    animation: glow 2.5s infinite;
+}

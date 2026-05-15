@@ -1,0 +1,1707 @@
+/* RESET */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    background: linear-gradient(to bottom, #2f2f3a, #24242e);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-family: 'Segoe UI', sans-serif;
+    color: white;
+    padding: 20px 0;
+}
+ 
+/* GAME AREA */
+.gameArea {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+ 
+/* BOARD */
+.board {
+    display: grid;
+    grid-template-columns: repeat(25, 20px);
+    grid-template-rows: repeat(25, 20px);
+    gap: 1px;
+    background: #333;
+    padding: 8px;
+    border: 4px solid #222;
+    border-radius: 8px;
+    box-shadow: 0 0 12px rgba(0,0,0,0.5);
+    position: relative; /* for absolute pawns */
+}
+.tile {
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 7px;
+    border: 1px solid rgba(0,0,0,0.2);
+}
+.tile:hover {
+    outline: 1px solid yellow;
+    position: relative;  /* creates a stacking context */
+    z-index: 1;          /* hover outline appears above pawns */
+}
+.hall { background: #dcdcdc; }
+.room { background: #4a4a6a; }
+ 
+/* PANELS */
+.computerStuff, .playerStuff {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    background: #3a3a4a;
+    padding: 12px 16px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    min-width: 120px;
+}
+.computerStuff p { font-weight: bold; font-size: 14px; }
+.playerStuff { min-width: 180px; gap: 10px; }
+#playerNameText { font-size: 16px; font-weight: bold; text-align: center; }
+.playerStuff button {
+    background: #5b5b7a; border: none; border-radius: 6px;
+    color: white; font-size: 14px; padding: 8px 12px; width: 100%;
+    cursor: pointer; transition: background 0.2s, transform 0.1s;
+}
+.playerStuff button:hover { background: #7878a0; transform: translateY(-2px); }
+.playerStuff button:active { background: #4e4e6a; transform: translateY(0); }
+ /* PAWNS */
+.pawn.boardPawn {
+    width: 16px;
+    height: 16px;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    font-size: 10px;
+    font-weight: bold;
+    position: absolute;
+    transform: translate(-50%, -50%) scaleY(1.2);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+    pointer-events: none;
+    z-index: 2;
+}
+.pawn.player { background: #e74c3c; }      /* red */
+.pawn.computer1 { background: #f1c40f; }   /* yellow */
+.pawn.computer2 { background: #2ecc71; }   /* green */
+         /* Panel pawns (reference) */
+.computerStuff .pawn, .playerStuff .pawn {
+    position: static;
+    transform: none;
+    width: 16px;
+    height: 16px;
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: bold;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+ 
+#diceComponent {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    z-index: 1000;
+}
+#diceDisplay {
+    width: 80px;
+    height: 80px;
+    border: 3px solid #222;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 48px;
+    background: white;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.5);
+    transition: transform 0.1s;
+}
+ 
+#diceValue {
+    font-size: 24px;
+    font-weight: bold;
+    color: white;
+}
+ 
+#rollDiceBtn {
+    background: #5b5b7a;
+    border: none;
+    border-radius: 6px;
+    color: white;
+    font-size: 16px;
+    padding: 8px 14px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+}
+#rollDiceBtn:hover { background: #7878a0; transform: translateY(-2px); }
+#rollDiceBtn:active { background: #4e4e6a; transform: translateY(0); }
+ 
+#handPopup {
+     position: fixed;
+     top: 0;
+     left: 0;
+     width: 100%;
+     height: 100%;
+     background: rgba(0,0,0,0.6);  /* semi-transparent overlay */
+     display: none;                /* hidden by default */
+     justify-content: center;
+     align-items: center;
+     z-index: 2000;
+ }
+ 
+ /* Popup content box */
+ #handContent {
+     background: #f0f0f0;
+     color: black;
+     border-radius: 10px;
+     padding: 20px;
+     width: 400px;
+     max-width: 90%;
+     display: flex;
+     flex-direction: column;
+     gap: 15px;
+     box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+ }
+ 
+ /* Header with title and back button */
+ #handHeader {
+     display: flex;
+     justify-content: space-between;
+     align-items: center;
+ }
+ 
+ #handHeader h2 {
+     margin: 0;
+     font-size: 20px;
+ }
+ 
+ #hideCardsBtn {
+     background: #5b5b7a;
+     border: none;
+     border-radius: 6px;
+     color: white;
+     padding: 6px 12px;
+     cursor: pointer;
+     transition: background 0.2s, transform 0.1s;
+ }
+ 
+ #hideCardsBtn:hover {
+     background: #7878a0;
+     transform: translateY(-2px);
+ }
+ 
+ #hideCardsBtn:active {
+     background: #4e4e6a;
+     transform: translateY(0);
+ }
+ 
+ /* Card container */
+ #cardContainer {
+     display: flex;
+     flex-wrap: wrap;
+     gap: 10px;
+     justify-content: center;
+ }
+ 
+ /* Individual cards */
+ #cardContainer div {
+     background: #e0e0e0;  /* white-gray background */
+     color: black;
+     padding: 10px 14px;
+     border-radius: 6px;
+     font-weight: bold;
+     min-width: 80px;
+     text-align: center;
+     box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+     transition: transform 0.1s, box-shadow 0.1s;
+     cursor: default;
+ }
+ 
+ #cardContainer div:hover {
+     transform: translateY(-2px);
+     box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+ }
+ 
+ #detectiveNotebook {
+     position: fixed;
+     top: 0;
+     left: 0;
+     width: 100vw;
+     height: 100vh;
+     background: rgba(0,0,0,0.6); /* semi-transparent background */
+     display: flex;
+     justify-content: center;
+     align-items: center;
+     z-index: 2000; /* above everything else */
+     display: none; /* start hidden */
+ }
+ 
+ #notebookContent {
+     background: #3a3a4a; /* dark panel background */
+     padding: 20px;
+     border-radius: 10px;
+     width: 400px;
+     max-height: 80vh;
+     overflow-y: auto;
+     box-shadow: 0 6px 15px rgba(0,0,0,0.5);
+     display: flex;
+     flex-direction: column;
+     gap: 15px;
+ }
+ 
+ #notebookHeader {
+     display: flex;
+     justify-content: space-between;
+     align-items: center;
+ }
+ 
+ #notebookHeader h2 {
+     color: white;
+     font-size: 20px;
+     margin: 0;
+ }
+ 
+ #closeNotebookBtn {
+     background: #5b5b7a;
+     border: none;
+     border-radius: 6px;
+     color: white;
+     font-size: 14px;
+     padding: 6px 12px;
+     cursor: pointer;
+     transition: background 0.2s, transform 0.1s;
+ }
+ 
+ #closeNotebookBtn:hover {
+     background: #7878a0;
+     transform: translateY(-2px);
+ }
+ 
+ #closeNotebookBtn:active {
+     background: #4e4e6a;
+     transform: translateY(0);
+ }
+ 
+#peopleContainer h3,
+#weaponsContainer h3,
+#roomsContainer h3 {
+    margin-bottom: 6px; /* adds a bit of space under the heading */
+}
+
+ /* People / Suspects container */
+ #peopleContainer,
+ #weaponsContainer,
+ #roomsContainer {
+     display: flex;
+     flex-direction: column;
+     gap: 8px;
+ }
+ 
+ /* Each person entry */
+ .personEntry,
+ .weaponEntry,
+ .roomEntry {
+     display: flex;
+     align-items: center;
+     background: #dcdcdc; /* light gray background */
+     color: black;         /* black text */
+     padding: 6px 10px;
+     border-radius: 6px;
+     font-size: 14px;
+     justify-content: space-between;
+ }
+ 
+ .personEntry label,
+ .weaponEntry label,
+ .roomEntry label {
+     cursor: pointer;
+     flex: 1;
+ }
+.strikethrough {
+    text-decoration: line-through;
+}
+/* CURRENT TURN DISPLAY PANEL */
+.turnDisplay {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    background: #3a3a4a;        /* same as player/computer panels */
+    padding: 12px 16px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    min-width: 180px;
+    margin-bottom: 20px;
+}
+
+.turnDisplay p {
+    font-size: 16px;
+    font-weight: bold;
+    text-align: center;
+    color: white;
+    margin: 0;
+}
+
+#turnText {
+    font-size: 18px;
+    color: #f1c40f;  /* highlight current turn with yellow */
+}
+
+#advanceTurnBtn {
+    background: #5b5b7a;
+    border: none;
+    border-radius: 6px;
+    color: white;
+    font-size: 14px;
+    padding: 8px 12px;
+    width: 100%;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+}
+
+#advanceTurnBtn:hover {
+    background: #7878a0;
+    transform: translateY(-2px);
+}
+
+#advanceTurnBtn:active {
+    background: #4e4e6a;
+    transform: translateY(0);
+}
+
+#answerEnvelope {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0,0,0,0.7);
+    display: none; /* hidden initially */
+    justify-content: center;
+    align-items: center;
+    z-index: 3000;
+}
+
+#answerContent {
+    background: #3a3a4a;
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    width: 350px;
+    text-align: center;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.5);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#answerContent button {
+    background: #5b5b7a;
+    border: none;
+    border-radius: 6px;
+    color: white;
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+}
+
+#answerContent button:hover {
+    background: #7878a0;
+    transform: translateY(-2px);
+}
+
+#answerContent button:active {
+    background: #4e4e6a;
+    transform: translateY(0);
+}
+.roomLabel {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    font-size: 12px;
+    font-weight: bold;
+    color: white;
+    text-align: center;
+    pointer-events: none;
+    white-space: nowrap;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+    z-index: 2;
+}
+.validMove {
+    outline: 2px solid #00ffcc;
+    background: rgba(0, 255, 200, 0.2);
+    cursor: pointer;
+}
+.door {
+    background-color: #8B4513;
+    border: 2px solid black;
+    z-index: 2;
+}
+.door.validMove {
+    background-color: orange;
+}
+/* =========================
+   ACCUSATION MODAL (overlay)
+   ========================= */
+   #accusingForm {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0,0,0,0.6); /* semi-transparent overlay */
+    display: none; /* start hidden */
+    justify-content: center;
+    align-items: center;
+    z-index: 2000; /* above everything else */
+}
+
+/* =========================
+   ACCUSING FORM CONTENT (inside overlay)
+   ========================= */
+#accusingFormContent {
+    display: flex;
+    gap: 20px;
+    max-width: 900px;
+    width: 90%;
+}
+
+/* =========================
+   LEFT PANEL — Notebook Preview
+   ========================= */
+#accusingNotebook {
+    background: #3a3a4a; /* same as notebook */
+    padding: 20px;
+    border-radius: 10px;
+    width: 400px;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.5);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* Header for notebook preview */
+#accuseNotebookPreviewHeader h3 {
+    color: white;
+    margin: 0;
+    font-size: 18px;
+}
+
+/* People / Weapons / Rooms container */
+#peopleContainer, #weaponsContainer, #roomsContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* Individual entry styling */
+.personEntry, .weaponEntry, .roomEntry {
+    display: flex;
+    align-items: center;
+    background: #dcdcdc;
+    color: black;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 14px;
+    justify-content: space-between;
+}
+
+.personEntry label, .weaponEntry label, .roomEntry label {
+    cursor: default; /* since disabled */
+    flex: 1;
+}
+
+input[type="checkbox"]:disabled {
+    cursor: not-allowed;
+}
+
+/* =========================
+   RIGHT PANEL — Accuse Form
+   ========================= */
+#accuseForm {
+    background: #3a3a4a;
+    padding: 20px;
+    border-radius: 10px;
+    width: 400px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.5);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    color: white;
+}
+
+#accuseForm h3 {
+    margin: 0 0 10px 0;
+}
+
+#accuseForm label, #accuseForm p {
+    font-size: 14px;
+    margin: 5px 0 2px 0;
+}
+
+#accuseForm select {
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: none;
+    font-size: 14px;
+}
+
+#accuseForm button {
+    background: #5b5b7a;
+    border: none;
+    border-radius: 6px;
+    color: white;
+    font-size: 14px;
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+}
+
+#accuseForm button:hover {
+    background: #7878a0;
+    transform: translateY(-2px);
+}
+
+#accuseForm button:active {
+    background: #4e4e6a;
+    transform: translateY(0);
+}
+
+/* =========================
+   ACCUSING DISPLAY MODAL
+   ========================= */
+   #playerAsksComputerDisplay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+
+    background: rgba(0,0,0,0.65);
+    display: none;
+
+    justify-content: center;
+    align-items: center;
+    z-index: 2500;
+
+    flex-direction: column; /* ✅ STACK CONTENT + BUTTON */
+    gap: 20px;
+}
+
+/* =========================
+   WRAPPER FOR TWO PANELS
+   ========================= */
+#playerAsksComputerContent {
+    display: flex;
+    gap: 20px;
+    max-width: 900px;
+    width: 90%;
+}
+
+/* =========================
+   PANEL BASE STYLE (shared)
+   ========================= */
+#playerMakingSuggestionArea,
+#playerProvingWrongArea {
+    background: #2f2f42; /* slightly deeper than before */
+    padding: 20px;
+    border-radius: 12px;
+    width: 400px;
+    min-height: 220px;
+
+    color: #f5f7ff;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* Headings */
+#playerMakingSuggestionArea h3,
+#playerProvingWrongArea h3 {
+    margin: 0;
+    font-size: 18px;
+    color: #ffffff;
+    letter-spacing: 0.5px;
+}
+
+/* =========================
+   SPEECH TEXT (THIS IS YOUR MAIN TARGET)
+   ========================= */
+#suggestionText,
+#responseText {
+    background: #2a3558;
+    color: #eef2ff;
+
+    padding: 14px;
+    border-radius: 8px;
+
+    font-size: 14px;
+    line-height: 1.5em;
+
+    /* subtle inset effect instead of strong contrast */
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04);
+}
+
+/* Give response a little height */
+#responseText {
+    min-height: 70px;
+}
+
+/* =========================
+   BUTTON (NOW CENTERED BELOW)
+   ========================= */
+#playerLeaveAccusingDisplay {
+    background: #4f5d8a;
+    border: none;
+    border-radius: 8px;
+
+    color: white;
+    font-size: 14px;
+
+    padding: 10px 22px;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    align-self: center; /* ✅ centers it */
+}
+
+/* Hover */
+#playerLeaveAccusingDisplay:hover {
+    background: #6a7bb5;
+    transform: translateY(-2px);
+}
+
+/* Click */
+#playerLeaveAccusingDisplay:active {
+    background: #3e4a70;
+    transform: translateY(0);
+}
+
+/* ============================
+   OVERLAY BACKDROP
+   ============================ */
+   #computerAsksPlayerDisplay {
+    position: fixed;
+    inset: 0; /* shorthand for top:0; left:0; right:0; bottom:0 */
+    width: 100vw;
+    height: 100vh;
+
+    background: rgba(0, 0, 0, 0.75);
+    display: none;               /* will be flex when shown */
+    justify-content: center;
+    align-items: center;
+    z-index: 3000;
+    
+    /* fade-in animation */
+    animation: fadeIn 0.2s ease-out;
+}
+
+/* ============================
+   CONTENT WRAPPER
+   ============================ */
+#computerAsksPlayerContent {
+    display: flex;
+    gap: 24px;
+    max-width: 900px;
+    width: 90%;
+    padding: 20px;
+}
+
+/* ============================
+   SHARED PANEL STYLE
+   ============================ */
+#computerMakingSuggestionArea,
+#playerProvingComputerWrongArea {
+    background: #2d3148;
+    padding: 20px;
+    border-radius: 12px;
+    width: 420px;
+
+    color: #eef1ff;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.55);
+
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* Panel titles */
+#computerMakingSuggestionArea h3,
+#playerProvingComputerWrongArea h3 {
+    margin: 0;
+    padding: 0;
+    font-size: 20px;
+    color: #ffffff;
+    letter-spacing: 0.5px;
+}
+
+/* Suggestion text + response text */
+#computerSuggestionText,
+#playerProvingWrongResponseText {
+    background: #252b42;
+    border-radius: 8px;
+    padding: 14px;
+    font-size: 15px;
+    line-height: 1.5em;
+
+    color: #f0f4ff;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04);
+    min-height: 60px;
+}
+
+/* ============================
+   PLAYER CARD BUTTON AREA
+   ============================ */
+#playerCardBtnArea {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* Buttons representing player's cards */
+#playerCardBtnArea button {
+    background: #455285;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 6px;
+    color: #ffffff;
+    font-size: 14px;
+    padding: 8px 14px;
+    cursor: pointer;
+
+    transition: background 0.2s, transform 0.2s;
+}
+
+#playerCardBtnArea button:hover {
+    background: #5e6eb0;
+    transform: translateY(-2px);
+}
+
+#playerCardBtnArea button:active {
+    background: #3a4568;
+    transform: translateY(0px);
+}
+
+/* Disabled card buttons */
+#playerCardBtnArea button:disabled {
+    background: #3a3d50;
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+
+#playerProvingComputerWrongNotebookArea {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+
+    width: 380px;        /* size similar to your other panels */
+    padding: 20px;
+}
+
+#playerProvingComputerWrongNotebook {
+    background: #2d3148;       /* same dark panel background */
+    padding: 20px;
+    border-radius: 12px;
+    width: 100%;
+    max-height: 450px;
+    overflow-y: auto;          /* scroll if too tall */
+
+    color: #eef1ff;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.55);
+
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+/* ===========================================================
+   THIRD PANEL: Player Notebook (inside computerAsksPlayerDisplay)
+   =========================================================== */
+
+   #playerProvingComputerWrongNotebookArea {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+
+    width: 360px;                 /* similar width to your notebook */
+    height: 100%; 
+}
+
+/* Outer notebook panel */
+#playerProvingComputerWrongNotebook {
+    background: #3a3a4a;          /* SAME as #notebookContent */
+    padding: 15px;
+    border-radius: 10px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.5);
+
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* Header */
+#playerProvingComputerWrongNotebookPreviewHeader h3 {
+    color: white;
+    font-size: 18px;
+    margin: 0;
+    text-align: center;
+}
+
+/* Category containers */
+#playerProvingComputerWrongNotebook #peopleContainer,
+#playerProvingComputerWrongNotebook #weaponsContainer,
+#playerProvingComputerWrongNotebook #roomsContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;                     /* same gap as your main notebook */
+}
+
+/* Category titles */
+#playerProvingComputerWrongNotebook #peopleContainer h3,
+#playerProvingComputerWrongNotebook #weaponsContainer h3,
+#playerProvingComputerWrongNotebook #roomsContainer h3 {
+    margin-bottom: 6px;
+    margin-top: 2px;
+    padding-bottom: 3px;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+    color: white;
+}
+
+/* Entries */
+#playerProvingComputerWrongNotebook .personEntry,
+#playerProvingComputerWrongNotebook .weaponEntry,
+#playerProvingComputerWrongNotebook .roomEntry {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    background: #dcdcdc;      /* light gray like your main notebook */
+    color: black;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+/* Label text */
+#playerProvingComputerWrongNotebook label {
+    flex: 1;
+    cursor: pointer;
+}
+
+/* Checkbox appearance */
+#playerProvingComputerWrongNotebook input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #7878a0;    /* purple tint to match modal theme */
+}
+
+/* Strikethrough styling */
+#playerProvingComputerWrongNotebook .strikethrough {
+    text-decoration: line-through;
+}
+
+/* Scrollbar styling */
+#playerProvingComputerWrongNotebook::-webkit-scrollbar {
+    width: 8px;
+}
+#playerProvingComputerWrongNotebook::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+}
+#playerProvingComputerWrongNotebook::-webkit-scrollbar-thumb:hover {
+    background: rgba(255,255,255,0.35);
+}
+
+/* ============================================
+   OVERLAY BACKDROP
+   ============================================ */
+   #computerAsksComputerDisplay {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+
+    background: rgba(0, 0, 0, 0.75);
+    display: none;  /* enable via JS */
+    justify-content: center;
+    align-items: center;
+    z-index: 3500;
+
+    animation: fadeIn 0.2s ease-out;
+}
+
+/* ============================================
+   CONTENT WRAPPER (3-PANEL LAYOUT)
+   ============================================ */
+#computerAsksComputerContent {
+    display: flex;
+    gap: 24px;
+    max-width: 1000px;
+    width: 90%;
+    padding: 20px;
+}
+
+/* ============================================
+   SHARED PANEL STYLING
+   ============================================ */
+#computerAskingComputerSuggestionArea,
+#computerProvingComputerWrongArea {
+    background: #2d3148;
+    padding: 20px;
+    border-radius: 12px;
+    width: 400px;
+
+    color: #eef1ff;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.55);
+
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* TITLES */
+#computerAskingComputerSuggestionArea h3,
+#computerProvingComputerWrongArea h3 {
+    margin: 0;
+    padding: 0;
+    font-size: 20px;
+    color: #ffffff;
+    letter-spacing: 0.5px;
+}
+
+/* MAIN TEXT BLOCKS */
+#computerAskingComuterSuggestionText,
+#computerProvingComputerWrongText {
+    background: #252b42;
+    padding: 14px;
+    border-radius: 8px;
+
+    font-size: 15px;
+    line-height: 1.5em;
+
+    color: #f0f4ff;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04);
+    min-height: 60px;
+}
+
+/* ============================================
+   NOTEBOOK PANEL
+   ============================================ */
+#computerProvingComputerWrongNotebookArea {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+
+    width: 360px;
+}
+
+#computerProvingComputerWrongNotebook {
+    background: #3a3a4a;
+    padding: 15px;
+    border-radius: 10px;
+
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+
+    box-shadow: 0 6px 15px rgba(0,0,0,0.5);
+    color: #eef1ff;
+
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* NOTEBOOK HEADER */
+#computerProvingComputerWrongNotebookHeader h3 {
+    color: white;
+    font-size: 18px;
+    margin: 0;
+    text-align: center;
+}
+
+/* CONTAINERS */
+#computerProvingComputerWrongNotebook #peopleContainer,
+#computerProvingComputerWrongNotebook #weaponContainer,
+#computerProvingComputerWrongNotebook #roomContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* CATEGORY HEADERS */
+#computerProvingComputerWrongNotebook #peopleContainer h3,
+#computerProvingComputerWrongNotebook #weaponContainer h3,
+#computerProvingComputerWrongNotebook #roomContainer h3 {
+    margin-bottom: 6px;
+    padding-bottom: 3px;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+    color: white;
+}
+
+/* ENTRY ROWS */
+#computerProvingComputerWrongNotebook .personEntry,
+#computerProvingComputerWrongNotebook .weaponEntry,
+#computerProvingComputerWrongNotebook .roomEntry {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    background: #dcdcdc;
+    color: black;
+
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+/* LABEL APPEARANCE */
+#computerProvingComputerWrongNotebook label {
+    flex: 1;
+    cursor: pointer;
+}
+
+/* CHECKBOXES */
+#computerProvingComputerWrongNotebook input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+
+    accent-color: #6a7bb5;
+}
+
+/* STRIKE STYLE */
+#computerProvingComputerWrongNotebook .strikethrough {
+    text-decoration: line-through;
+    opacity: 0.7;
+}
+
+/* SCROLLBAR */
+#computerProvingComputerWrongNotebook::-webkit-scrollbar {
+    width: 8px;
+}
+#computerProvingComputerWrongNotebook::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+}
+#computerProvingComputerWrongNotebook::-webkit-scrollbar-thumb:hover {
+    background: rgba(255,255,255,0.35);
+}
+
+#pauseButton {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 999999; /* over EVERYTHING */
+    padding: 8px 14px;
+    font-size: 14px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+/* =========================================================
+   PLAYER MAKES FINAL ACCUSATION POPUP
+   ========================================================= */
+
+/* OVERLAY */
+#playerMakesAccusationDisplay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 3000;
+}
+
+/* MAIN CONTENT */
+#playerMakesAccusationContent {
+    display: flex;
+    gap: 20px;
+    width: 92%;
+    max-width: 1100px;
+}
+
+/* =========================================================
+   LEFT PANEL — NOTEBOOK
+   ========================================================= */
+
+#playerMakesAccusationNotebook {
+    background: #3a3a4a;
+    padding: 20px;
+    border-radius: 10px;
+    width: 400px;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.5);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+#playerMakiesAccusationNotebookHeader h3 {
+    margin: 0;
+    font-size: 18px;
+    color: white;
+}
+
+#playerMakesAccusationNotebookPreview {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+#playerMakesAccusationNotebookPreview h3 {
+    margin: 14px 0 6px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+    color: white;
+}
+
+#playerMakesAccusationNotebookPreview #peopleContainer,
+#playerMakesAccusationNotebookPreview #weaponContainer,
+#playerMakesAccusationNotebookPreview #roomContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#playerMakesAccusationNotebook .personEntry,
+#playerMakesAccusationNotebook .weaponEntry,
+#playerMakesAccusationNotebook .roomEntry {
+    background: #e6e6e6;
+    color: black;
+    padding: 10px 14px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.12);
+}
+
+/* =========================================================
+   CENTER PANEL — FINAL ACCUSATION FORM (REDONE)
+   ========================================================= */
+
+#playerMakesAccusationForm {
+    background: #3a3a4a;
+    padding: 22px;
+    border-radius: 10px;
+    width: 400px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.5);
+    display: flex;
+    flex-direction: column;
+    color: white;
+}
+
+/* Title */
+#playerMakesAccusationForm h3 {
+    margin: 0 0 18px;
+    font-size: 20px;
+}
+
+/* Labels */
+#playerMakesAccusationForm label {
+    margin-top: 0px;
+    margin-bottom: 6px;
+    font-size: 14px;
+}
+
+/* Selects */
+#playerMakesAccusationForm select {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: none;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+
+/* Buttons */
+#playerMakesAccusationForm button,
+#openEnvelopeBtn {
+    width: 100%;
+    padding: 12px 0;
+    border-radius: 8px;
+    border: none;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+}
+
+/* Submit */
+#submitFinalAccusationBtn {
+    margin-top: 18px;
+    background: #8d2d2d;
+    color: white;
+}
+
+#submitFinalAccusationBtn:hover {
+    background: #a63a3a;
+    transform: translateY(-2px);
+}
+
+/* Cancel */
+#cancelFinalAccusationBtn,
+#openEnvelopeBtn {
+    margin-top: 10px;
+    background: #5a5a78;
+    color: white;
+}
+
+#cancelFinalAccusationBtn:hover,
+#openEnvelopeBtn:hover {
+    background: #6f6fa0;
+}
+
+/* =========================================================
+   RIGHT PANEL — COMPUTER RESPONSES
+   ========================================================= */
+
+#computerProvePlayerFinalAccusationWrongArea {
+    width: 400px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+#computer1ProveFinalPlayerArea,
+#computer2ProvePlayerArea {
+    background: #2f2f42;
+    padding: 20px;
+    border-radius: 12px;
+    color: #f5f7ff;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    min-height: 200px;
+}
+
+#computer1ProveFinalPlayerArea h3,
+#computer2ProvePlayerArea h3 {
+    margin: 0;
+    font-size: 18px;
+}
+
+#computer1ProveFinalPlayerText,
+#computer2ProveFinalPlayerText {
+    background: #2a3558;
+    padding: 14px;
+    border-radius: 8px;
+    line-height: 1.5em;
+    min-height: 70px;
+}
+
+/* =========================================================
+   OPEN ENVELOPE
+   ========================================================= */
+
+#openEnvelopeDiv {
+    display: none;
+    justify-content: center;
+}
+
+/* =====================================================
+   REVEAL ANSWER OVERLAY
+   ===================================================== */
+   #revealAnswerDisplay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+
+    display: none; /* show via JS */
+    justify-content: center;
+    align-items: center;
+
+    z-index: 5000;
+}
+
+/* =====================================================
+   REVEAL CONTENT
+   ===================================================== */
+#revealAnswerContent {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 30px;
+
+    color: white;
+}
+
+/* Optional win/lose text */
+#playerWinningText {
+    font-size: 26px;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+/* =====================================================
+   ANSWER CARDS AREA
+   ===================================================== */
+#answerArea {
+    display: flex;
+    gap: 40px;
+    align-items: flex-end; /* IMPORTANT: baseline for left/right */
+}
+
+/* =====================================================
+   BASE CARD STYLE (larger than normal hand cards)
+   ===================================================== */
+#answerArea > div {
+    background: #e0e0e0;
+    color: black;
+
+    padding: 20px 26px;
+    border-radius: 10px;
+
+    min-width: 180px;
+    text-align: center;
+
+    font-weight: bold;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+/* Subtle hover lift (optional, but feels nice) */
+#answerArea > div:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 26px rgba(0,0,0,0.5);
+}
+
+/* =====================================================
+   MIDDLE CARD — WEAPON (RAISED)
+   ===================================================== */
+#weaponAnswer {
+    transform: translateY(-30px); /* ✅ raised above the others */
+}
+
+/* =====================================================
+   LABEL TEXT (Suspect / Weapon / Room)
+   ===================================================== */
+#answerArea p:first-child {
+    font-size: 16px;
+    opacity: 0.8;
+    margin: 0;
+}
+
+/* =====================================================
+   ANSWER TEXT ITSELF
+   ===================================================== */
+#suspectAnswerText,
+#weaponAnswerText,
+#roomAnswerText {
+    font-size: 20px;
+    margin: 0;
+} 
+
+/* =====================================================
+   CONFETTI
+   ===================================================== */
+   .confetti {
+    position: fixed;
+    width: 10px;
+    height: 16px;
+    top: -20px;
+
+    background-color: red;
+    opacity: 0.9;
+
+    animation: confetti-fall linear forwards;
+    z-index: 9999;
+}
+
+@keyframes confetti-fall {
+    to {
+        transform: translateY(110vh) rotate(720deg);
+        opacity: 0.6;
+    }
+} 
+
+/* =========================================================
+   COMPUTER MAKES ACCUSATION OVERLAY
+   ========================================================= */
+   #computerMakesAccusationDisplay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+
+    display: none; /* show via JS */
+    justify-content: center;
+    align-items: center;
+
+    z-index: 4000;
+}
+
+/* =========================================================
+   MAIN WRAPPER
+   ========================================================= */
+#computerMakesAccusationArea,
+#computerMakesAccusationNotebook,
+#playerProveComputerFinalAccusationWrongArea {
+    background: #2d3148;
+    padding: 20px;
+    border-radius: 12px;
+
+    color: #eef1ff;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.55);
+}
+
+/* Outer layout */
+#computerMakesAccusationDisplay > div {
+    display: flex;
+    gap: 22px;
+    max-width: 1300px;
+    width: 95%;
+}
+
+/* =========================================================
+   LEFT PANEL — ACCUSATION INFO
+   ========================================================= */
+#computerMakesAccusationArea {
+    width: 350px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+#computerMakesAccusationArea h3 {
+    margin: 0;
+    font-size: 20px;
+    color: white;
+}
+
+#computerAccusationTextName {
+    font-weight: bold;
+    font-size: 16px;
+    color: #ffffff;
+}
+
+#computerAccusationTextData {
+    background: #252b42;
+    padding: 14px;
+    border-radius: 8px;
+    line-height: 1.5em;
+    font-size: 14px;
+
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04);
+}
+
+/* =========================================================
+   CENTER PANEL — EDITABLE NOTEBOOK
+   ========================================================= */
+#computerMakesAccusationNotebook {
+    width: 380px;
+    max-height: 85vh;
+    overflow-y: auto;
+
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+#computerMakiesAccusationNotebookHeader h3 {
+    margin: 0;
+    text-align: center;
+    font-size: 18px;
+    color: white;
+}
+
+#computerMakesAccusationNotebookPreview {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* Notebook sections */
+#computerMakesAccusationNotebookPreview h3 {
+    margin: 10px 0 6px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+    color: white;
+}
+
+/* Containers */
+#computerMakesAccusationNotebookPreview #peopleContainer,
+#computerMakesAccusationNotebookPreview #weaponContainer,
+#computerMakesAccusationNotebookPreview #roomContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Entry rows */
+#computerMakesAccusationNotebook .personEntry,
+#computerMakesAccusationNotebook .weaponEntry,
+#computerMakesAccusationNotebook .roomEntry {
+    background: #e0e0e0;
+    color: black;
+
+    padding: 8px 12px;
+    border-radius: 8px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    font-size: 14px;
+}
+
+#computerMakesAccusationNotebook label {
+    flex: 1;
+    cursor: pointer;
+}
+
+#computerMakesAccusationNotebook input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: #6a7bb5;
+}
+
+/* =========================================================
+   RIGHT PANEL — PROVING ACCUSATION WRONG
+   ========================================================= */
+#playerProveComputerFinalAccusationWrongArea {
+    width: 420px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+/* Player proof area */
+#playerProveFinalComputerArea,
+#computerProveComputerArea {
+    background: #2f2f42;
+    padding: 18px;
+    border-radius: 12px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04);
+}
+
+#playerProveFinalComputerArea h3,
+#computerProveComputerArea h3 {
+    margin: 0;
+    font-size: 17px;
+    color: white;
+}
+
+/* Player card area */
+#playerCardAccusationArea {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+#playerProveFinalComputerText,
+#computerProveFinalComputerText {
+    background: #2a3558;
+    padding: 12px;
+    border-radius: 8px;
+
+    font-size: 14px;
+    line-height: 1.5em;
+    color: #eef2ff;
+} 
+
+/* =====================================================
+   PLAYER CARDS — COMPUTER ACCUSATION
+   ===================================================== */
+
+   #playerCardAccusationArea {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 10px;
+}
+
+/* Individual cards (bigger than hand cards) */
+#playerCardAccusationArea div {
+    background: #e0e0e0;
+    color: black;
+
+    padding: 10px 14px;
+    border-radius: 8px;
+
+    width: 110px;
+    height: 50px;                 /* ✅ fixed height for consistency */
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+
+    font-weight: bold;
+
+    /* ✅ Auto-shrink text */
+    font-size: clamp(11px, 2.5vw, 14px);
+    line-height: 1.1;
+
+    box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+    cursor: default;
+}
+/* Optional hover lift (matches your other cards) */
+#playerCardAccusationArea div:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+} 
+
+
+#proveSelfWrong {
+    display: none;
+    justify-content: center;
+    margin-top: 10px;
+}
+
+#proveSelfWrongText {
+    background: #4a5a8a;           /* match your button color */
+    color: white;
+
+    padding: 12px 18px;
+    border-radius: 8px;
+
+    font-weight: bold;
+    font-size: 14px;
+    text-align: center;
+
+    box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+
+    cursor: default;               /* ✅ not clickable */
+    user-select: none;             /* optional, feels more “button-like” */
+
+    display: inline-block;
+}
+
+#proveSelfWrongText {
+    opacity: 0.9;
+}
